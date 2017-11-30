@@ -2,7 +2,7 @@
 
 Name:           flatpak
 Version:        0.8.7
-Release:        1%{?dist}
+Release:        3%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 Group:          Development/Tools
@@ -11,6 +11,9 @@ URL:            http://flatpak.org/
 Source0:        https://github.com/flatpak/flatpak/releases/download/%{version}/%{name}-%{version}.tar.xz
 Source1:        https://github.com/ostreedev/ostree/releases/download/v%{ostree_version}/libostree-%{ostree_version}.tar.xz
 Patch0:         ostree-soup-Hold-a-ref-to-the-pending-URI-during-completion.patch
+Patch1:         no-user-systemd.patch
+Patch2:         fix-build.patch
+Patch3:         ostree-bundle.patch
 BuildRequires:  pkgconfig(fuse)
 BuildRequires:  pkgconfig(gio-unix-2.0)
 BuildRequires:  pkgconfig(gobject-introspection-1.0) >= 1.40.0
@@ -23,6 +26,7 @@ BuildRequires:  pkgconfig(libseccomp)
 BuildRequires:  pkgconfig(liblzma)
 BuildRequires:  pkgconfig(xau)
 BuildRequires:  pkgconfig(e2p)
+BuildRequires:  automake, autoconf, libtool, gettext-devel, gtk-doc
 BuildRequires:  bison
 BuildRequires:  docbook-dtds
 BuildRequires:  docbook-style-xsl
@@ -37,6 +41,21 @@ BuildRequires:  /usr/bin/xsltproc
 
 # Needed for the document portal.
 Requires:       /usr/bin/fusermount
+
+# libostree bundling
+# https://fedoraproject.org/wiki/EPEL:Packaging_Autoprovides_and_Requires_Filtering
+# We're using RPATH to pick up our bundled version
+%filter_from_requires /libostree-1/d
+
+# And ensure we don't add a Provides
+%{?filter_setup:
+%filter_provides_in %{_libdir}/%{name}/.*
+%filter_setup
+}
+# And for now we manually inject this dep; surprisingly the
+# command line doesn't currently link to the public libflatpak
+# library.
+Requires:       %{name}-libs = %{version}-%{release}
 
 %description
 flatpak is a system for building, distributing and running sandboxed desktop
@@ -94,6 +113,11 @@ This package contains libflatpak.
 %setup -q -a 1
 cd libostree-%{ostree_version}
 %patch0 -p1
+cd ..
+%patch1 -p1
+%patch2 -p1
+%patch3 -p1
+
 
 %build
 cd libostree-%{ostree_version}
@@ -113,9 +137,8 @@ cd ..
 mkdir -p root/lib/pkgconfig
 ROOT=`pwd`/root
 
-cp libostree-%{ostree_version}/.libs/libostree-1.so.1.0.0 root/lib/libostree-flatpak-1.so.1.0.0
-ln -s libostree-flatpak-1.so.1.0.0 root/lib/libostree-flatpak-1.so.1
-ln -s libostree-flatpak-1.so.1.0.0 root/lib/libostree-flatpak-1.so
+mv libostree-%{ostree_version}/.libs/libostree-1.so* root/lib
+ls -al root/lib/libostree*
 ln -s `pwd`/libostree-%{ostree_version}/src/libostree root/include
 
 cat > root/lib/pkgconfig/ostree-1.pc <<EOF
@@ -123,10 +146,12 @@ Name: OSTree
 Description: Git for operating system binaries
 Version: %{ostree_version}
 Requires: gio-unix-2.0
-Libs: -L$ROOT/lib -lostree-flatpak-1
+Libs: -L$ROOT/lib -Wl,-rpath=%{_libdir}/flatpak -lostree-1
 Cflags: -I$ROOT/include
 EOF
-
+rm -f configure
+gtkdocize
+autoreconf -f -i -s
 export PKG_CONFIG_PATH=$ROOT/lib/pkgconfig
 (if ! test -x configure; then NOCONFIGURE=1 ./autogen.sh; CONFIGFLAGS=--enable-gtk-doc; fi;
  # User namespace support is sufficient.
@@ -135,13 +160,16 @@ export PKG_CONFIG_PATH=$ROOT/lib/pkgconfig
  %configure \
             --with-dwarf-header=%{_includedir}/libdwarf --with-priv-mode=none \
             --enable-docbook-docs \
+            --docdir=%{_pkgdocdir} \
             --disable-introspection $CONFIGFLAGS)
 %make_build V=1
 sed -i s/ostree-1// %{name}.pc
 
 %install
+mkdir -p %{buildroot}%{_datadir}/gtk-doc/html/flatpak
 %make_install
-install root/lib/libostree-flatpak-1.so.1.0.0 %{buildroot}%{_libdir}
+install -d %{buildroot}%{_libdir}/flatpak
+mv root/lib/libostree-1.so* %{buildroot}%{_libdir}/flatpak
 install -pm 644 NEWS README.md %{buildroot}/%{_pkgdocdir}
 # The system repo is not installed by the flatpak build system.
 install -d %{buildroot}%{_localstatedir}/lib/flatpak
@@ -184,7 +212,6 @@ flatpak remote-list --system &> /dev/null || :
 %{_libexecdir}/xdg-document-portal
 %{_libexecdir}/xdg-permission-store
 %attr(04755,root,root) %{_libexecdir}/flatpak-bwrap
-%{_libdir}/libostree-flatpak-1.so.1.0.0
 
 %dir %{_localstatedir}/lib/flatpak
 %{_mandir}/man1/%{name}*.1*
@@ -214,10 +241,28 @@ flatpak remote-list --system &> /dev/null || :
 
 %files libs
 %license COPYING
+%{_libdir}/flatpak/libostree-1.so*
 %{_libdir}/libflatpak.so.*
 
 
 %changelog
+* Fri Nov 10 2017 David King <dking@redhat.com> - 0.8.7-3
+- Fix crasher in xdg-desktop-portal
+- Tweak spec file so it still builds even though we need to
+  autoreconf.
+
+* Tue Aug 01 2017 Colin Walters <walters@verbum.org> - 0.8.7-2
+- Fix libostree bundling:
+  Ensure we do not Provide or Require libostree.
+  Move the shared library into flatpak-libs so flatpak always
+  depends on it.
+  Keep the shared library filename as libostree, but put it
+  under a private directory.  Renaming the file on disk did not
+  really do much since the dynamic linker and RPM work from the
+  soname.
+  Resolves: #1476905
+- Tweak build to work both with and without BZ#1392354
+
 * Tue Jun 20 2017 Kalev Lember <klember@redhat.com> - 0.8.7-1
 - Update to 0.8.7
 - Resolves: #1391018
