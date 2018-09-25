@@ -2,7 +2,7 @@
 
 Name:           flatpak
 Version:        0.8.8
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 Group:          Development/Tools
@@ -14,6 +14,8 @@ Patch0:         ostree-soup-Hold-a-ref-to-the-pending-URI-during-completion.patc
 Patch1:         no-user-systemd.patch
 Patch2:         fix-build.patch
 Patch3:         ostree-bundle.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1547376
+Patch4:         flatpak-0.8.8-cve-2018-6560.patch
 BuildRequires:  pkgconfig(fuse)
 BuildRequires:  pkgconfig(gio-unix-2.0)
 BuildRequires:  pkgconfig(gobject-introspection-1.0) >= 1.40.0
@@ -117,6 +119,7 @@ cd ..
 %patch1 -p1
 %patch2 -p1
 %patch3 -p1
+%patch4 -p1
 
 
 %build
@@ -252,6 +255,9 @@ flatpak remote-list --system &> /dev/null || :
 
 
 %changelog
+* Tue Aug 28 2018 David King <dking@redhat.com> - 0.8.8-4
+- Add patch for CVE-2018-6560 (#1547376)
+
 * Mon Dec 11 2017 David King <dking@redhat.com> - 0.8.8-3
 - Disable O_TMPFILE in libglnx (#1520311)
 
