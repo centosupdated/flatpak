@@ -3,7 +3,7 @@
 
 Name:           flatpak
 Version:        1.0.6
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 License:        LGPLv2+
@@ -13,6 +13,8 @@ Source0:        https://github.com/flatpak/flatpak/releases/download/%{version}/
 Patch0:         flatpak-1.0.4-oci-fixes.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1675776
 Patch1:         flatpak-1.0.6-CVE-2019-5736.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1700653
+Patch2:         flatpak-1.0.6-CVE-2019-10063.patch
 
 BuildRequires:  pkgconfig(appstream-glib)
 BuildRequires:  pkgconfig(gio-unix-2.0)
@@ -157,6 +159,9 @@ flatpak remote-list --system &> /dev/null || :
 
 
 %changelog
+* Mon Apr 29 2019 David King <dking@redhat.com> - 1.0.6-3
+- Fix IOCSTI sandbox bypass (#1700653)
+
 * Wed Feb 13 2019 David King <dking@redhat.com> - 1.0.6-2
 - Do not mount /proc in root sandbox (#1675776)
 
