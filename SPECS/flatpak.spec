@@ -2,8 +2,8 @@
 %global ostree_version 2018.7
 
 Name:           flatpak
-Version:        1.0.6
-Release:        4%{?dist}
+Version:        1.0.9
+Release:        1%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 License:        LGPLv2+
@@ -11,10 +11,6 @@ URL:            http://flatpak.org/
 Source0:        https://github.com/flatpak/flatpak/releases/download/%{version}/%{name}-%{version}.tar.xz
 # https://bugzilla.redhat.com/show_bug.cgi?id=1657306
 Patch0:         flatpak-1.0.4-oci-fixes.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1675776
-Patch1:         flatpak-1.0.6-CVE-2019-5736.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1700654
-Patch2:         flatpak-1.0.6-CVE-2019-10063.patch
 
 BuildRequires:  pkgconfig(appstream-glib)
 BuildRequires:  pkgconfig(gio-unix-2.0)
@@ -159,6 +155,9 @@ flatpak remote-list --system &> /dev/null || :
 
 
 %changelog
+* Fri Sep 20 2019 Kalev Lember <klember@redhat.com> - 1.0.9-1
+- Update to 1.0.9 (#1753613)
+
 * Tue May 14 2019 David King <dking@redhat.com> - 1.0.6-4
 - Bump release (#1700654)
 
