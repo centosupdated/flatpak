@@ -4,7 +4,7 @@
 
 Name:           flatpak
 Version:        %{flatpak_version}
-Release:        8%{?dist}
+Release:        9%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 License:        LGPLv2+
@@ -21,6 +21,8 @@ Patch0:         no-user-systemd.patch
 Patch1:         flatpak-ostree-bundle.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1660137
 Patch2:         flatpak-1.0.4-oci-fixes.patch
+Patch3:         0001-oci-Handle-cancellations-for-appstream.patch
+Patch4:         0003-update-Fix-OCI-updates-in-the-system-repo.patch
 
 BuildRequires:  pkgconfig(appstream-glib)
 BuildRequires:  pkgconfig(fuse)
@@ -132,6 +134,8 @@ This package contains libflatpak.
 %patch0 -p1
 %patch1 -p1
 %patch2 -p1
+%patch3 -p1
+%patch4 -p1
 
 
 %build
@@ -288,6 +292,10 @@ flatpak remote-list --system &> /dev/null || :
 
 
 %changelog
+* Wed Jan 29 2020 Kalev Lember <klember@redhat.com> - 1.0.9-9
+- Backport OCI fixes from upstream
+- Resolves: #1796340
+
 * Fri Sep 20 2019 Kalev Lember <klember@redhat.com> - 1.0.9-8
 - Update to 1.0.9 (#1753591)
 
