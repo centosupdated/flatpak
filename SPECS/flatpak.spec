@@ -3,7 +3,7 @@
 
 Name:           flatpak
 Version:        1.0.9
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 License:        LGPLv2+
@@ -11,6 +11,9 @@ URL:            http://flatpak.org/
 Source0:        https://github.com/flatpak/flatpak/releases/download/%{version}/%{name}-%{version}.tar.xz
 # https://bugzilla.redhat.com/show_bug.cgi?id=1657306
 Patch0:         flatpak-1.0.4-oci-fixes.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1767007
+Patch1:         0001-oci-Handle-cancellations-for-appstream.patch
+Patch2:         0003-update-Fix-OCI-updates-in-the-system-repo.patch
 
 BuildRequires:  pkgconfig(appstream-glib)
 BuildRequires:  pkgconfig(gio-unix-2.0)
@@ -155,6 +158,10 @@ flatpak remote-list --system &> /dev/null || :
 
 
 %changelog
+* Wed Jan 29 2020 Kalev Lember <klember@redhat.com> - 1.0.9-2
+- Backport OCI fixes from upstream
+- Resolves: #1767007
+
 * Fri Sep 20 2019 Kalev Lember <klember@redhat.com> - 1.0.9-1
 - Update to 1.0.9 (#1753613)
 
