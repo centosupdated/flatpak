@@ -1,30 +1,31 @@
-%global bubblewrap_version 0.2.1
-%global ostree_version 2018.7
+%global bubblewrap_version 0.4.0
+%global ostree_version 2018.9
 
 Name:           flatpak
-Version:        1.0.9
+Version:        1.6.2
 Release:        2%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 License:        LGPLv2+
 URL:            http://flatpak.org/
 Source0:        https://github.com/flatpak/flatpak/releases/download/%{version}/%{name}-%{version}.tar.xz
-# https://bugzilla.redhat.com/show_bug.cgi?id=1657306
-Patch0:         flatpak-1.0.4-oci-fixes.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1767007
-Patch1:         0001-oci-Handle-cancellations-for-appstream.patch
-Patch2:         0003-update-Fix-OCI-updates-in-the-system-repo.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1814045
+Patch0:         flatpak-1.6.2-oci-fixes.patch
 
 BuildRequires:  pkgconfig(appstream-glib)
+BuildRequires:  pkgconfig(dconf)
+BuildRequires:  pkgconfig(fuse)
+BuildRequires:  pkgconfig(gdk-pixbuf-2.0)
 BuildRequires:  pkgconfig(gio-unix-2.0)
 BuildRequires:  pkgconfig(gobject-introspection-1.0) >= 1.40.0
 BuildRequires:  pkgconfig(json-glib-1.0)
 BuildRequires:  pkgconfig(libarchive) >= 2.8.0
+BuildRequires:  pkgconfig(libseccomp)
 BuildRequires:  pkgconfig(libsoup-2.4)
+BuildRequires:  pkgconfig(libsystemd)
 BuildRequires:  pkgconfig(libxml-2.0) >= 2.4
 BuildRequires:  pkgconfig(ostree-1) >= %{ostree_version}
 BuildRequires:  pkgconfig(polkit-gobject-1)
-BuildRequires:  pkgconfig(libseccomp)
 BuildRequires:  pkgconfig(xau)
 BuildRequires:  bison
 BuildRequires:  bubblewrap >= %{bubblewrap_version}
@@ -37,8 +38,14 @@ BuildRequires:  systemd
 BuildRequires:  /usr/bin/xmlto
 BuildRequires:  /usr/bin/xsltproc
 
+%{?systemd_requires}
+
 Requires:       bubblewrap >= %{bubblewrap_version}
+Requires:       librsvg2%{?_isa}
 Requires:       ostree-libs%{?_isa} >= %{ostree_version}
+# https://fedoraproject.org/wiki/SELinux/IndependentPolicy
+Requires:       (flatpak-selinux = %{?epoch:%{epoch}:}%{version}-%{release} if selinux-policy-targeted)
+Requires:       %{name}-session-helper%{?_isa} = %{?epoch:%{epoch}:}%{version}-%{release}
 Recommends:     p11-kit-server
 
 # Make sure the document portal is installed
@@ -69,9 +76,43 @@ Summary:        Libraries for %{name}
 License:        LGPLv2+
 Requires:       bubblewrap >= %{bubblewrap_version}
 Requires:       ostree%{?_isa} >= %{ostree_version}
+Requires(pre):  /usr/sbin/useradd
 
 %description libs
 This package contains libflatpak.
+
+%package selinux
+Summary:        SELinux policy module for %{name}
+License:        LGPLv2+
+BuildRequires:  selinux-policy
+BuildRequires:  selinux-policy-devel
+BuildArch:      noarch
+%{?selinux_requires}
+
+%description selinux
+This package contains the SELinux policy module for %{name}.
+
+%package session-helper
+Summary:        User D-Bus service used by %{name} and others
+License:        LGPLv2+
+Conflicts:      flatpak < 1.4.1-2
+Requires:       systemd
+
+%description session-helper
+This package contains the org.freedesktop.Flatpak user D-Bus service
+that's used by %{name} and other packages.
+
+%package tests
+Summary:        Tests for %{name}
+License:        LGPLv2+
+Requires:       %{name}%{?_isa} = %{version}-%{release}
+Requires:       %{name}-libs%{?_isa} = %{version}-%{release}
+Requires:       %{name}-session-helper%{?_isa} = %{version}-%{release}
+Requires:       bubblewrap >= %{bubblewrap_version}
+Requires:       ostree%{?_isa} >= %{ostree_version}
+
+%description tests
+This package contains installed tests for %{name}.
 
 
 %prep
@@ -80,9 +121,15 @@ This package contains libflatpak.
 
 %build
 (if ! test -x configure; then NOCONFIGURE=1 ./autogen.sh; CONFIGFLAGS=--enable-gtk-doc; fi;
- # User namespace support is sufficient.
- %configure --with-priv-mode=none \
-            --with-system-bubblewrap --enable-docbook-docs $CONFIGFLAGS)
+ # Generate consistent IDs between runs to avoid multilib problems.
+ export XMLTO_FLAGS="--stringparam generate.consistent.ids=1"
+ %configure \
+            --enable-docbook-docs \
+            --enable-installed-tests \
+            --enable-selinux-module \
+            --with-priv-mode=none \
+            --with-system-bubblewrap \
+            $CONFIGFLAGS)
 %make_build V=1
 
 
@@ -96,9 +143,27 @@ rm -f %{buildroot}%{_libdir}/libflatpak.la
 %find_lang %{name}
 
 
+%pre
+getent group flatpak >/dev/null || groupadd -r flatpak
+getent passwd flatpak >/dev/null || \
+    useradd -r -g flatpak -d / -s /sbin/nologin \
+     -c "User for flatpak system helper" flatpak
+exit 0
+
+
 %post
 # Create an (empty) system-wide repo.
 flatpak remote-list --system &> /dev/null || :
+
+
+%post selinux
+%selinux_modules_install %{_datadir}/selinux/packages/flatpak.pp.bz2
+
+
+%postun selinux
+if [ $1 -eq 0 ]; then
+    %selinux_modules_uninstall %{_datadir}/selinux/packages/flatpak.pp.bz2
+fi
 
 
 %ldconfig_scriptlets libs
@@ -113,9 +178,9 @@ flatpak remote-list --system &> /dev/null || :
 %{_bindir}/flatpak-bisect
 %{_bindir}/flatpak-coredumpctl
 %{_datadir}/bash-completion
-%{_datadir}/dbus-1/interfaces/org.freedesktop.Flatpak.xml
 %{_datadir}/dbus-1/interfaces/org.freedesktop.portal.Flatpak.xml
-%{_datadir}/dbus-1/services/org.freedesktop.Flatpak.service
+%{_datadir}/dbus-1/interfaces/org.freedesktop.Flatpak.Authenticator.xml
+%{_datadir}/dbus-1/services/org.flatpak.Authenticator.Oci.service
 %{_datadir}/dbus-1/services/org.freedesktop.portal.Flatpak.service
 %{_datadir}/dbus-1/system-services/org.freedesktop.Flatpak.SystemHelper.service
 # Co-own directory.
@@ -125,9 +190,11 @@ flatpak remote-list --system &> /dev/null || :
 %{_datadir}/polkit-1/rules.d/org.freedesktop.Flatpak.rules
 %{_datadir}/zsh/site-functions
 %{_libexecdir}/flatpak-dbus-proxy
+%{_libexecdir}/flatpak-oci-authenticator
 %{_libexecdir}/flatpak-portal
-%{_libexecdir}/flatpak-session-helper
 %{_libexecdir}/flatpak-system-helper
+%{_libexecdir}/flatpak-validate-icon
+%{_libexecdir}/revokefs-fuse
 %dir %{_localstatedir}/lib/flatpak
 %{_mandir}/man1/%{name}*.1*
 %{_mandir}/man5/%{name}-metadata.5*
@@ -139,10 +206,9 @@ flatpak remote-list --system &> /dev/null || :
 %{_sysconfdir}/flatpak/remotes.d
 %{_sysconfdir}/profile.d/flatpak.sh
 %{_unitdir}/flatpak-system-helper.service
+%{_userunitdir}/flatpak-oci-authenticator.service
 %{_userunitdir}/flatpak-portal.service
-%{_userunitdir}/flatpak-session-helper.service
-# Co-own directory.
-%{_userunitdir}/dbus.service.d
+%{_systemd_user_env_generator_dir}/60-flatpak
 
 %files devel
 %{_datadir}/gir-1.0/Flatpak-1.0.gir
@@ -156,11 +222,43 @@ flatpak remote-list --system &> /dev/null || :
 %{_libdir}/girepository-1.0/Flatpak-1.0.typelib
 %{_libdir}/libflatpak.so.*
 
+%files selinux
+%{_datadir}/selinux/packages/flatpak.pp.bz2
+%{_datadir}/selinux/devel/include/contrib/flatpak.if
+
+%files session-helper
+%license COPYING
+%{_datadir}/dbus-1/interfaces/org.freedesktop.Flatpak.xml
+%{_datadir}/dbus-1/services/org.freedesktop.Flatpak.service
+%{_libexecdir}/flatpak-session-helper
+%{_userunitdir}/flatpak-session-helper.service
+
+%files tests
+%{_datadir}/installed-tests
+%{_libexecdir}/installed-tests
+
 
 %changelog
-* Wed Jan 29 2020 Kalev Lember <klember@redhat.com> - 1.0.9-2
-- Backport OCI fixes from upstream
-- Resolves: #1767007
+* Fri Mar 20 2020 David King <dking@redhat.com> - 1.6.2-2
+- Fixes for OCI authenticator (#1814045)
+
+* Thu Feb 13 2020 David King <dking@redhat.com> - 1.6.2-1
+- Rebase to 1.6.2 (#1775339)
+
+* Thu Jan 23 2020 David King <dking@redhat.com> - 1.6.1-1
+- Rebase to 1.6.1 (#1775339)
+
+* Fri Jan 17 2020 David King <dking@redhat.com> - 1.6.0-2
+- Remove broken python3 sed hack (#1775339)
+
+* Sat Dec 21 2019 David King <dking@redhat.com> - 1.6.0-1
+- Rebase to 1.6.0 (#1775339)
+
+* Fri Nov 08 2019 David King <dking@redhat.com> - 1.4.3-2
+- Use %%{?selinux_requires} for proper install ordering
+
+* Tue Oct 08 2019 David King <dking@redhat.com> - 1.4.3-1
+- Rebase to 1.4.3 (#1748276)
 
 * Fri Sep 20 2019 Kalev Lember <klember@redhat.com> - 1.0.9-1
 - Update to 1.0.9 (#1753613)
