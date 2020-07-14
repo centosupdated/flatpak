@@ -3,7 +3,7 @@
 
 Name:           flatpak
 Version:        1.6.2
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 License:        LGPLv2+
@@ -11,6 +11,8 @@ URL:            http://flatpak.org/
 Source0:        https://github.com/flatpak/flatpak/releases/download/%{version}/%{name}-%{version}.tar.xz
 # https://bugzilla.redhat.com/show_bug.cgi?id=1814045
 Patch0:         flatpak-1.6.2-oci-fixes.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1847201
+Patch1:         flatpak-1.6.2-oci-fixes2.patch
 
 BuildRequires:  pkgconfig(appstream-glib)
 BuildRequires:  pkgconfig(dconf)
@@ -239,6 +241,9 @@ fi
 
 
 %changelog
+* Wed Jun 17 2020 David King <dking@redhat.com> - 1.6.2-3
+- Further fixes for OCI authenticator (#1847201)
+
 * Fri Mar 20 2020 David King <dking@redhat.com> - 1.6.2-2
 - Fixes for OCI authenticator (#1814045)
 
