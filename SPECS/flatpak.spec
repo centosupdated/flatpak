@@ -1,17 +1,18 @@
-%global bubblewrap_version 0.2.1
+%global bubblewrap_version 0.4.0
 %global ostree_version 2018.9
 
 Name:           flatpak
-Version:        1.4.3
-Release:        2%{?dist}
+Version:        1.6.2
+Release:        3%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 License:        LGPLv2+
 URL:            http://flatpak.org/
 Source0:        https://github.com/flatpak/flatpak/releases/download/%{version}/%{name}-%{version}.tar.xz
-
-# Backported from upstream
-Patch0:         0001-ref-Fix-a-memory-leak.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1814045
+Patch0:         flatpak-1.6.2-oci-fixes.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1847201
+Patch1:         flatpak-1.6.2-oci-fixes2.patch
 
 BuildRequires:  pkgconfig(appstream-glib)
 BuildRequires:  pkgconfig(dconf)
@@ -108,6 +109,7 @@ Summary:        Tests for %{name}
 License:        LGPLv2+
 Requires:       %{name}%{?_isa} = %{version}-%{release}
 Requires:       %{name}-libs%{?_isa} = %{version}-%{release}
+Requires:       %{name}-session-helper%{?_isa} = %{version}-%{release}
 Requires:       bubblewrap >= %{bubblewrap_version}
 Requires:       ostree%{?_isa} >= %{ostree_version}
 
@@ -120,10 +122,6 @@ This package contains installed tests for %{name}.
 
 
 %build
-# Fix generic python shebangs.
-find tests -name '*.py' -exec \
-    sed -i -e 's|/usr/bin/python|/usr/bin/python3|' {} +
-
 (if ! test -x configure; then NOCONFIGURE=1 ./autogen.sh; CONFIGFLAGS=--enable-gtk-doc; fi;
  # Generate consistent IDs between runs to avoid multilib problems.
  export XMLTO_FLAGS="--stringparam generate.consistent.ids=1"
@@ -183,6 +181,8 @@ fi
 %{_bindir}/flatpak-coredumpctl
 %{_datadir}/bash-completion
 %{_datadir}/dbus-1/interfaces/org.freedesktop.portal.Flatpak.xml
+%{_datadir}/dbus-1/interfaces/org.freedesktop.Flatpak.Authenticator.xml
+%{_datadir}/dbus-1/services/org.flatpak.Authenticator.Oci.service
 %{_datadir}/dbus-1/services/org.freedesktop.portal.Flatpak.service
 %{_datadir}/dbus-1/system-services/org.freedesktop.Flatpak.SystemHelper.service
 # Co-own directory.
@@ -192,6 +192,7 @@ fi
 %{_datadir}/polkit-1/rules.d/org.freedesktop.Flatpak.rules
 %{_datadir}/zsh/site-functions
 %{_libexecdir}/flatpak-dbus-proxy
+%{_libexecdir}/flatpak-oci-authenticator
 %{_libexecdir}/flatpak-portal
 %{_libexecdir}/flatpak-system-helper
 %{_libexecdir}/flatpak-validate-icon
@@ -207,6 +208,7 @@ fi
 %{_sysconfdir}/flatpak/remotes.d
 %{_sysconfdir}/profile.d/flatpak.sh
 %{_unitdir}/flatpak-system-helper.service
+%{_userunitdir}/flatpak-oci-authenticator.service
 %{_userunitdir}/flatpak-portal.service
 %{_systemd_user_env_generator_dir}/60-flatpak
 
@@ -239,6 +241,24 @@ fi
 
 
 %changelog
+* Wed Jun 17 2020 David King <dking@redhat.com> - 1.6.2-3
+- Further fixes for OCI authenticator (#1847201)
+
+* Fri Mar 20 2020 David King <dking@redhat.com> - 1.6.2-2
+- Fixes for OCI authenticator (#1814045)
+
+* Thu Feb 13 2020 David King <dking@redhat.com> - 1.6.2-1
+- Rebase to 1.6.2 (#1775339)
+
+* Thu Jan 23 2020 David King <dking@redhat.com> - 1.6.1-1
+- Rebase to 1.6.1 (#1775339)
+
+* Fri Jan 17 2020 David King <dking@redhat.com> - 1.6.0-2
+- Remove broken python3 sed hack (#1775339)
+
+* Sat Dec 21 2019 David King <dking@redhat.com> - 1.6.0-1
+- Rebase to 1.6.0 (#1775339)
+
 * Fri Nov 08 2019 David King <dking@redhat.com> - 1.4.3-2
 - Use %%{?selinux_requires} for proper install ordering
 
