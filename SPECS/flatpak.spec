@@ -3,7 +3,7 @@
 
 Name:           flatpak
 Version:        1.6.2
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 License:        LGPLv2+
@@ -13,6 +13,9 @@ Source0:        https://github.com/flatpak/flatpak/releases/download/%{version}/
 Patch0:         flatpak-1.6.2-oci-fixes.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1847201
 Patch1:         flatpak-1.6.2-oci-fixes2.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1878231
+# https://github.com/flatpak/flatpak/pull/3845
+Patch2:         3845.patch
 
 BuildRequires:  pkgconfig(appstream-glib)
 BuildRequires:  pkgconfig(dconf)
@@ -241,6 +244,9 @@ fi
 
 
 %changelog
+* Mon Sep 14 2020 Kalev Lember <klember@redhat.com> - 1.6.2-4
+- OCI: extract appstream data for runtimes (#1878231)
+
 * Wed Jun 17 2020 David King <dking@redhat.com> - 1.6.2-3
 - Further fixes for OCI authenticator (#1847201)
 
