@@ -2,20 +2,13 @@
 %global ostree_version 2018.9
 
 Name:           flatpak
-Version:        1.8.2
+Version:        1.8.3
 Release:        1%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 License:        LGPLv2+
 URL:            http://flatpak.org/
 Source0:        https://github.com/flatpak/flatpak/releases/download/%{version}/%{name}-%{version}.tar.xz
-# https://bugzilla.redhat.com/show_bug.cgi?id=1878231
-# https://github.com/flatpak/flatpak/pull/3845
-Patch0:         3845.patch
-# https://github.com/flatpak/flatpak/pull/3849
-Patch1:         3849.patch
-# https://github.com/flatpak/flatpak/pull/3850
-Patch2:         3850.patch
 
 BuildRequires:  pkgconfig(appstream-glib)
 BuildRequires:  pkgconfig(dconf)
@@ -247,6 +240,9 @@ fi
 
 
 %changelog
+* Tue Nov 17 2020 David King <dking@redhat.com> - 1.8.3-1
+- Rebase to 1.8.3 (#1851958)
+
 * Mon Oct 05 2020 David King <dking@redhat.com> - 1.8.2-1
 - Rebase to 1.8.2 (#1851958)
 
