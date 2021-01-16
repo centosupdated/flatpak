@@ -2,7 +2,7 @@
 %global ostree_version 2018.9
 
 Name:           flatpak
-Version:        1.8.3
+Version:        1.8.5
 Release:        1%{?dist}
 Summary:        Application deployment framework for desktop apps
 
@@ -240,6 +240,9 @@ fi
 
 
 %changelog
+* Thu Jan 14 2021 David King <dking@redhat.com> - 1.8.5-1
+- Rebase to 1.8.5 (#1851958)
+
 * Tue Nov 17 2020 David King <dking@redhat.com> - 1.8.3-1
 - Rebase to 1.8.3 (#1851958)
 
