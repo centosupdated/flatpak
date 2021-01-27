@@ -3,12 +3,14 @@
 
 Name:           flatpak
 Version:        1.8.5
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 License:        LGPLv2+
 URL:            http://flatpak.org/
 Source0:        https://github.com/flatpak/flatpak/releases/download/%{version}/%{name}-%{version}.tar.xz
+# https://bugzilla.redhat.com/show_bug.cgi?id=1918776
+Patch0:         flatpak-1.8.5-post-cve-fixes.patch
 
 BuildRequires:  pkgconfig(appstream-glib)
 BuildRequires:  pkgconfig(dconf)
@@ -240,6 +242,9 @@ fi
 
 
 %changelog
+* Mon Jan 25 2021 David King <dking@redhat.com> - 1.8.5-2
+- Apply post-release CVE fixes (#1918776)
+
 * Thu Jan 14 2021 David King <dking@redhat.com> - 1.8.5-1
 - Rebase to 1.8.5 (#1851958)
 
