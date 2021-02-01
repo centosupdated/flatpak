@@ -3,7 +3,7 @@
 
 Name:           flatpak
 Version:        1.6.2
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 License:        LGPLv2+
@@ -16,6 +16,8 @@ Patch1:         flatpak-1.6.2-oci-fixes2.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1878231
 # https://github.com/flatpak/flatpak/pull/3845
 Patch2:         3845.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1918774
+Patch3:         flatpak-1.6.2-fix-CVE-2021-21261.patch
 
 BuildRequires:  pkgconfig(appstream-glib)
 BuildRequires:  pkgconfig(dconf)
@@ -244,6 +246,9 @@ fi
 
 
 %changelog
+* Tue Jan 26 2021 David King <dking@redhat.com> - 1.6.2-5
+- Fix CVE-2021-21261 (#1918774)
+
 * Mon Sep 14 2020 Kalev Lember <klember@redhat.com> - 1.6.2-4
 - OCI: extract appstream data for runtimes (#1878231)
 
