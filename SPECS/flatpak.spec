@@ -4,7 +4,7 @@
 
 Name:           flatpak
 Version:        %{flatpak_version}
-Release:        9%{?dist}
+Release:        10%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 License:        LGPLv2+
@@ -23,6 +23,8 @@ Patch1:         flatpak-ostree-bundle.patch
 Patch2:         flatpak-1.0.4-oci-fixes.patch
 Patch3:         0001-oci-Handle-cancellations-for-appstream.patch
 Patch4:         0003-update-Fix-OCI-updates-in-the-system-repo.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1918771
+Patch5:         flatpak-1.0.9-fix-CVE-2021-21261.patch
 
 BuildRequires:  pkgconfig(appstream-glib)
 BuildRequires:  pkgconfig(fuse)
@@ -136,6 +138,7 @@ This package contains libflatpak.
 %patch2 -p1
 %patch3 -p1
 %patch4 -p1
+%patch5 -p1
 
 
 %build
@@ -292,6 +295,9 @@ flatpak remote-list --system &> /dev/null || :
 
 
 %changelog
+* Tue Jan 26 2021 David King <dking@redhat.com> - 1.0.9-10
+- Fix CVE-2021-21261 (#1918771)
+
 * Wed Jan 29 2020 Kalev Lember <klember@redhat.com> - 1.0.9-9
 - Backport OCI fixes from upstream
 - Resolves: #1796340
