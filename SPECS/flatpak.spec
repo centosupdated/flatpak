@@ -3,7 +3,7 @@
 
 Name:           flatpak
 Version:        1.6.2
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 License:        LGPLv2+
@@ -18,6 +18,8 @@ Patch1:         flatpak-1.6.2-oci-fixes2.patch
 Patch2:         3845.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1918774
 Patch3:         flatpak-1.6.2-fix-CVE-2021-21261.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1938062
+Patch4:         flatpak-1.6.2-fix-CVE-2021-21381.patch
 
 BuildRequires:  pkgconfig(appstream-glib)
 BuildRequires:  pkgconfig(dconf)
@@ -246,6 +248,9 @@ fi
 
 
 %changelog
+* Mon Mar 22 2021 David King <dking@redhat.com> - 1.6.2-6
+- Fix CVE-2021-21381 (#1938062)
+
 * Tue Jan 26 2021 David King <dking@redhat.com> - 1.6.2-5
 - Fix CVE-2021-21261 (#1918774)
 
