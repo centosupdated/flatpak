@@ -2,24 +2,17 @@
 %global ostree_version 2018.9
 
 Name:           flatpak
-Version:        1.6.2
-Release:        6%{?dist}
+Version:        1.8.5
+Release:        3%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 License:        LGPLv2+
 URL:            http://flatpak.org/
 Source0:        https://github.com/flatpak/flatpak/releases/download/%{version}/%{name}-%{version}.tar.xz
-# https://bugzilla.redhat.com/show_bug.cgi?id=1814045
-Patch0:         flatpak-1.6.2-oci-fixes.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1847201
-Patch1:         flatpak-1.6.2-oci-fixes2.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1878231
-# https://github.com/flatpak/flatpak/pull/3845
-Patch2:         3845.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1918774
-Patch3:         flatpak-1.6.2-fix-CVE-2021-21261.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1938062
-Patch4:         flatpak-1.6.2-fix-CVE-2021-21381.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1918776
+Patch0:         flatpak-1.8.5-post-cve-fixes.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1938063
+Patch1:         flatpak-1.8.5-fix-CVE-2021-21381.patch
 
 BuildRequires:  pkgconfig(appstream-glib)
 BuildRequires:  pkgconfig(dconf)
@@ -33,6 +26,7 @@ BuildRequires:  pkgconfig(libseccomp)
 BuildRequires:  pkgconfig(libsoup-2.4)
 BuildRequires:  pkgconfig(libsystemd)
 BuildRequires:  pkgconfig(libxml-2.0) >= 2.4
+BuildRequires:  pkgconfig(libzstd) >= 0.8.1
 BuildRequires:  pkgconfig(ostree-1) >= %{ostree_version}
 BuildRequires:  pkgconfig(polkit-gobject-1)
 BuildRequires:  pkgconfig(xau)
@@ -43,7 +37,9 @@ BuildRequires:  docbook-style-xsl
 BuildRequires:  gettext
 BuildRequires:  gpgme-devel
 BuildRequires:  libcap-devel
+BuildRequires:  python3-pyparsing
 BuildRequires:  systemd
+BuildRequires:  /usr/bin/python3
 BuildRequires:  /usr/bin/xmlto
 BuildRequires:  /usr/bin/xsltproc
 
@@ -192,8 +188,7 @@ fi
 %{_datadir}/dbus-1/services/org.flatpak.Authenticator.Oci.service
 %{_datadir}/dbus-1/services/org.freedesktop.portal.Flatpak.service
 %{_datadir}/dbus-1/system-services/org.freedesktop.Flatpak.SystemHelper.service
-# Co-own directory.
-%{_datadir}/gdm/env.d
+%{_datadir}/fish
 %{_datadir}/%{name}
 %{_datadir}/polkit-1/actions/org.freedesktop.Flatpak.policy
 %{_datadir}/polkit-1/rules.d/org.freedesktop.Flatpak.rules
@@ -214,6 +209,7 @@ fi
 %{_sysconfdir}/dbus-1/system.d/org.freedesktop.Flatpak.SystemHelper.conf
 %{_sysconfdir}/flatpak/remotes.d
 %{_sysconfdir}/profile.d/flatpak.sh
+%{_sysusersdir}/flatpak.conf
 %{_unitdir}/flatpak-system-helper.service
 %{_userunitdir}/flatpak-oci-authenticator.service
 %{_userunitdir}/flatpak-portal.service
@@ -248,11 +244,20 @@ fi
 
 
 %changelog
-* Mon Mar 22 2021 David King <dking@redhat.com> - 1.6.2-6
-- Fix CVE-2021-21381 (#1938062)
+* Mon Mar 22 2021 David King <dking@redhat.com> - 1.8.5-3
+- Fix CVE-2021-21381 (#1938063)
 
-* Tue Jan 26 2021 David King <dking@redhat.com> - 1.6.2-5
-- Fix CVE-2021-21261 (#1918774)
+* Mon Jan 25 2021 David King <dking@redhat.com> - 1.8.5-2
+- Apply post-release CVE fixes (#1918776)
+
+* Thu Jan 14 2021 David King <dking@redhat.com> - 1.8.5-1
+- Rebase to 1.8.5 (#1851958)
+
+* Tue Nov 17 2020 David King <dking@redhat.com> - 1.8.3-1
+- Rebase to 1.8.3 (#1851958)
+
+* Mon Oct 05 2020 David King <dking@redhat.com> - 1.8.2-1
+- Rebase to 1.8.2 (#1851958)
 
 * Mon Sep 14 2020 Kalev Lember <klember@redhat.com> - 1.6.2-4
 - OCI: extract appstream data for runtimes (#1878231)
