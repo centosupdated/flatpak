@@ -3,7 +3,7 @@
 
 Name:           flatpak
 Version:        1.8.5
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 License:        LGPLv2+
@@ -13,6 +13,8 @@ Source0:        https://github.com/flatpak/flatpak/releases/download/%{version}/
 Patch0:         flatpak-1.8.5-post-cve-fixes.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1938064
 Patch1:         flatpak-1.8.5-fix-CVE-2021-21381.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1980438
+Patch2:         flatpak-1.8.5-profile.d-Disable-gvfs-plugins-when-listing-flatpak-.patch
 
 BuildRequires:  pkgconfig(appstream-glib)
 BuildRequires:  pkgconfig(dconf)
@@ -244,6 +246,9 @@ fi
 
 
 %changelog
+* Tue Oct 05 2021 Debarshi Ray <rishi@fedoraproject.org> - 1.8.5-5
+- Disable gvfs plugins when listing flatpak installations (#1980438)
+
 * Wed Jul 28 2021 Tomas Popela <tpopela@redhat.com> - 1.8.5-4
 - Ship flatpak-devel in CRB (#1938064)
 
