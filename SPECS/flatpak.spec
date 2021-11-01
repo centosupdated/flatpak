@@ -3,7 +3,7 @@
 
 Name:           flatpak
 Version:        1.8.5
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 License:        LGPLv2+
@@ -13,7 +13,11 @@ Source0:        https://github.com/flatpak/flatpak/releases/download/%{version}/
 Patch0:         flatpak-1.8.5-post-cve-fixes.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1938063
 Patch1:         flatpak-1.8.5-fix-CVE-2021-21381.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2012867
+Patch2:         flatpak-1.8.5-fix-CVE-2021-41133.patch
 
+BuildRequires:  autoconf
+BuildRequires:  automake
 BuildRequires:  pkgconfig(appstream-glib)
 BuildRequires:  pkgconfig(dconf)
 BuildRequires:  pkgconfig(fuse)
@@ -35,8 +39,11 @@ BuildRequires:  bubblewrap >= %{bubblewrap_version}
 BuildRequires:  docbook-dtds
 BuildRequires:  docbook-style-xsl
 BuildRequires:  gettext
+BuildRequires:  gettext-devel
 BuildRequires:  gpgme-devel
+BuildRequires:  gtk-doc
 BuildRequires:  libcap-devel
+BuildRequires:  libtool
 BuildRequires:  python3-pyparsing
 BuildRequires:  systemd
 BuildRequires:  /usr/bin/python3
@@ -125,6 +132,8 @@ This package contains installed tests for %{name}.
 
 
 %build
+autoreconf --force --install --verbose
+
 (if ! test -x configure; then NOCONFIGURE=1 ./autogen.sh; CONFIGFLAGS=--enable-gtk-doc; fi;
  # Generate consistent IDs between runs to avoid multilib problems.
  export XMLTO_FLAGS="--stringparam generate.consistent.ids=1"
@@ -244,6 +253,9 @@ fi
 
 
 %changelog
+* Tue Oct 26 2021 Debarshi Ray <rishi@fedoraproject.org> - 1.8.5-4
+- Fix CVE-2021-41133 (#2012867)
+
 * Mon Mar 22 2021 David King <dking@redhat.com> - 1.8.5-3
 - Fix CVE-2021-21381 (#1938063)
 
