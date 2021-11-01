@@ -4,7 +4,7 @@
 
 Name:           flatpak
 Version:        %{flatpak_version}
-Release:        11%{?dist}
+Release:        12%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 License:        LGPLv2+
@@ -27,6 +27,8 @@ Patch4:         0003-update-Fix-OCI-updates-in-the-system-repo.patch
 Patch5:         flatpak-1.0.9-fix-CVE-2021-21261.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1938059
 Patch6:         flatpak-1.0.9-fix-CVE-2021-21381.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2012864
+Patch7:         flatpak-1.0.9-fix-CVE-2021-41133.patch
 
 BuildRequires:  pkgconfig(appstream-glib)
 BuildRequires:  pkgconfig(fuse)
@@ -142,6 +144,7 @@ This package contains libflatpak.
 %patch4 -p1
 %patch5 -p1
 %patch6 -p1
+%patch7 -p1
 
 
 %build
@@ -298,6 +301,9 @@ flatpak remote-list --system &> /dev/null || :
 
 
 %changelog
+* Wed Oct 27 2021 Debarshi Ray <rishi@fedoraproject.org> - 1.0.9-12
+- Fix CVE-2021-41133 (#2012864)
+
 * Mon Mar 22 2021 David King <dking@redhat.com> - 1.0.9-11
 - Fix CVE-2021-21381 (#1938059)
 
