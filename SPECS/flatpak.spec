@@ -2,8 +2,8 @@
 %global ostree_version 2020.8
 
 Name:           flatpak
-Version:        1.10.2
-Release:        6%{?dist}
+Version:        1.10.5
+Release:        1%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 License:        LGPLv2+
@@ -12,11 +12,8 @@ Source0:        https://github.com/flatpak/flatpak/releases/download/%{version}/
 # Add Fedora flatpak repositories
 Source1:        flatpak-add-fedora-repos.service
 
-# https://github.com/flatpak/flatpak/pull/4210
-# https://pagure.io/fedora-infrastructure/issue/9840
-Patch0:         0001-OCI-Switch-to-pax-format-for-tar-archives.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1982304
-Patch1:         flatpak-1.10.2-system-helper-fix.patch
+# https://github.com/flatpak/flatpak/pull/4473
+Patch0:         0001-Fix-handling-of-syscalls-only-allowed-by-devel.patch
 
 BuildRequires:  pkgconfig(appstream-glib)
 BuildRequires:  pkgconfig(dconf)
@@ -270,6 +267,14 @@ fi
 
 
 %changelog
+* Tue Oct 26 2021 Debarshi Ray <rishi@fedoraproject.org> - 1.10.5-1
+- Update to 1.10.5 (CVE-2021-41133)
+Resolves: #2012862
+
+* Wed Sep 22 2021 Debarshi Ray <rishi@fedoraproject.org> - 1.10.3-1
+- Update to 1.10.3
+Resolves: #2006554
+
 * Sat Aug 28 2021 Debarshi Ray <rishi@fedoraproject.org> - 1.10.2-6
 - Fix local deploys using system helper
 Resolves: #1982304
