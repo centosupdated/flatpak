@@ -2,21 +2,13 @@
 %global ostree_version 2018.9
 
 Name:           flatpak
-Version:        1.8.5
-Release:        6%{?dist}
+Version:        1.8.6
+Release:        1%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 License:        LGPLv2+
 URL:            http://flatpak.org/
 Source0:        https://github.com/flatpak/flatpak/releases/download/%{version}/%{name}-%{version}.tar.xz
-# https://bugzilla.redhat.com/show_bug.cgi?id=1918776
-Patch0:         flatpak-1.8.5-post-cve-fixes.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1938064
-Patch1:         flatpak-1.8.5-fix-CVE-2021-21381.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1980438
-Patch2:         flatpak-1.8.5-profile.d-Disable-gvfs-plugins-when-listing-flatpak-.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=2012868
-Patch3:         flatpak-1.8.5-fix-CVE-2021-41133.patch
 
 BuildRequires:  autoconf
 BuildRequires:  automake
@@ -255,6 +247,9 @@ fi
 
 
 %changelog
+* Tue Jan 25 2022 Debarshi Ray <rishi@fedoraproject.org> - 1.8.6-1
+- Rebase to 1.8.6 (#2010533)
+
 * Tue Oct 26 2021 Debarshi Ray <rishi@fedoraproject.org> - 1.8.5-6
 - Fix CVE-2021-41133 (#2012869)
 
