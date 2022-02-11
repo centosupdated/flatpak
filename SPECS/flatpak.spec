@@ -2,7 +2,7 @@
 %global ostree_version 2018.9
 
 Name:           flatpak
-Version:        1.8.6
+Version:        1.8.7
 Release:        1%{?dist}
 Summary:        Application deployment framework for desktop apps
 
@@ -247,6 +247,9 @@ fi
 
 
 %changelog
+* Thu Feb 03 2022 Debarshi Ray <rishi@fedoraproject.org> - 1.8.7-1
+- Rebase to 1.8.7 (#2041972)
+
 * Tue Jan 25 2022 Debarshi Ray <rishi@fedoraproject.org> - 1.8.6-1
 - Rebase to 1.8.6 (#2010533)
 
