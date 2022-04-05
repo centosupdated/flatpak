@@ -2,7 +2,7 @@
 %global ostree_version 2020.8
 
 Name:           flatpak
-Version:        1.12.4
+Version:        1.12.5
 Release:        2%{?dist}
 Summary:        Application deployment framework for desktop apps
 
@@ -17,6 +17,9 @@ Source1:        flatpak-add-fedora-repos.service
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1935508
 Patch0:         flatpak-dir-Use-SHA256-not-SHA1-to-name-the-cache-for-a-filt.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1981776
+Patch1:         flatpak-empty-var-lib-flatpak.patch
 
 BuildRequires:  pkgconfig(appstream-glib)
 BuildRequires:  pkgconfig(dconf)
@@ -275,6 +278,14 @@ fi
 
 
 %changelog
+* Mon Mar 07 2022 Debarshi Ray <rishi@fedoraproject.org> - 1.12.5-2
+- Cope better with /var/lib/flatpak existing but being empty
+Resolves: #1981776
+
+* Sun Feb 20 2022 Debarshi Ray <rishi@fedoraproject.org> - 1.12.5-1
+- Update to 1.12.5
+Resolves: #2054215
+
 * Tue Feb 08 2022 Debarshi Ray <rishi@fedoraproject.org> - 1.12.4-2
 - Don't try to add Fedora's OCI Flatpak repository on RHEL
 - Remove an obsolete Fedora-specific update path
