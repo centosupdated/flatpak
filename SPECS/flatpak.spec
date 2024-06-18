@@ -4,7 +4,7 @@
 
 Name:           flatpak
 Version:        %{flatpak_version}
-Release:        12%{?dist}
+Release:        13%{?dist}
 Summary:        Application deployment framework for desktop apps
 
 License:        LGPLv2+
@@ -29,6 +29,8 @@ Patch5:         flatpak-1.0.9-fix-CVE-2021-21261.patch
 Patch6:         flatpak-1.0.9-fix-CVE-2021-21381.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=2012864
 Patch7:         flatpak-1.0.9-fix-CVE-2021-41133.patch
+# Backported CVE-2024-32462 fix from upstream
+Patch8:         flatpak-CVE-2024-32462.patch
 
 BuildRequires:  pkgconfig(appstream-glib)
 BuildRequires:  pkgconfig(fuse)
@@ -145,6 +147,7 @@ This package contains libflatpak.
 %patch5 -p1
 %patch6 -p1
 %patch7 -p1
+%patch8 -p1
 
 
 %build
@@ -301,6 +304,9 @@ flatpak remote-list --system &> /dev/null || :
 
 
 %changelog
+* Fri Jun 07 2024 Kalev Lember <klember@redhat.com> - 1.0.9-13
+- Fix CVE-2024-32462
+
 * Wed Oct 27 2021 Debarshi Ray <rishi@fedoraproject.org> - 1.0.9-12
 - Fix CVE-2021-41133 (#2012864)
 
